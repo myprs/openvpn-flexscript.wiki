@@ -1,19 +1,86 @@
-= Basic Concepts
+:toc: 
+
+This page will give you an overview of the concepts used by the openvpn-flexscript. It is important to read and understand this page to enable you to implement your own functionality. As well as giving you an Idea why things have to be that complicated. The nice thing is, you probably will get a good inside view of the inner workings of the OpenVPN architecture.
 
 == Elevating Privileges
 
-The OpenVPN executable should be running with least 
+The OpenVPN executable should be running with least privileges possible. In Debian this is user "nobody" and group "nogroup". When following this recommendation, we are unable to perform actions, which need higher privileges. Common examples are setting router in the kernel or modifying the firewall. 
+
+The tool to use here is sudo. But to elevate privileges directly to "root" and, as sometimes being recommended in some tutorial on the internet, empowering openvpn to directly run these commands as user root, goes way to far and is a security risk.
+
+The general approach here is to
+
+. Call the openvpn-flexscript with sudo.
+. Have an intermediate user and group "openvpn".
+. Now we define a two stage privilege escallation:
+.. Stage 0: openvpn (running as user nobody) calls the openvpn-flexscript
+.. Stage 0: openvpn-flexscript (running as user nobody) can call itself and elevate the rights to user/group "openvpn"
+... Stage 1: openvpn-flexscript can do the tasks, which do not require elevated user permissions
+... Stage 1: openvpn-flexscript (running as user openvpn) now can call itself and elevate rights to root/root (if required)
+.... Stage 2: openvpn-flexscript can now do the tasks requireing root access to the system
+   
+We need to take into account that the script system in OpenVPN relies on four different means to communicate with the scripts.
+
+. call parameters 
+. environment variables
+. return value 
+. a temporary file
+
+Usage of the four means and their meanings (e.g: return values or absence of a temp file after script return) differ between the "script_types". Please note that the documentation (man page) at least at the time of writing (OpenVPN V2.4.xx) is mostly incorrect. Please see my notes about what I found OpenVPNScriptHookUsage[here]. 
+
+=== Environment variables
+
+In sudo, we need to make sure the environment variables from OpenVPN must be maintained throughout privilege escalation, but other environment variables need to be droped for the sake of isolation. This can be achieved by configuration in a sudoers file, except for some variables, which mimic some array function (e.g.   tls_id_{n} ; X509_{n}_{subject_field} ; ...). As it is not determined before runtime, which variables will be created, we cannot configure sudoers adequately. If you use the sudo standard configuration, delivered by this repository, you cannot use these kind of OpenVPN variables, as they are not propagated into the escalated instances of the script. If you want to change this behavior, please see the comments in the sudoers file.  
+
+=== Temporary File
+
+One script_type ("client_connect") will give a file name as a parameter and requires this file to exist on script return. Otherwise the client will be disconnected. Additionally, the contents will be pushed to the client. 
+
+Internally the temporary file is created in the openvpn-script instance running with the same privileges as the OpenVPN instance to ensure that OpenVPN is able to remove the file after usage. On each step of privilege escalation, the file name is passed on, but will not be used anymore, as the file already exists with a different ownership. So writing to this file will happen by writing to standard-out, as the first call to sudo had its stdout redirected to the newly created file.   
+
+In all other script_level openvpn-flexscript instances will create an own temporary file for compatibility reasons, which is handled the same, but it has entirely no function and is deleted at the end of openvpn-flexscript.
+
+=== Return Value
+
+Return values other that 0 are considered an error as usual and at least in script_type "client_connect" have the meaning of "do not let this client connect. So openvpn-flexscipt uses a return value, different from 0 to indicate an fatal error and passes this on (or back, to be precise) in a consistent manner. 
+
+=== Call Parameters
+
+Call parameters do play a great role in communication. Even there is a extensive part of the man page dealing with environment variables, some interesting information is only passed on to the script as call parameters (or positional parameters $1 $2 $3 ...), e.g. the client IP address on the script_level of  "learn-address". 
+
+This means that we need to pass on call parameters from one stage of privilege escalation to the next.
 
 == OpenVPN "Script Types"
+ToBeDone
+
+== Character Remapping in OpenVPN V2.4 and later
+It is important to note that OpenVPN did some chacter remapping on user input and certificate data for compatibility- and security reasons.
+
+From OpenVPN V2.4 on this behaviour has been abandoned by default and reverting to it by some options is deprecated. The reason for this is given which UTF-8 compatibility of openvpn and openssl. This still may get an shell script into trouble. So openvpn-flexscript does limit the allowed character set to 
+
+* [A_Za-z]
+* [ÖÄÜöäüß]
+* [0-9]
+* [._-@]
+
 
 == The openvpn-flexscript Configuration Structure
+ToBeDone
 
 == Modules and Plugins
+ToBeDone
 
 == Systemd
+ToBeDone
+
+== OpenVPN Starting, Stopping and other Novelties
+ToBeDone
 
 === Capabilities
+ToBeDone
 
 === Tmp Isolation
+ToBeDone
 
-=== chroot jail
+=== Chroot Jail
+ToBeDone
