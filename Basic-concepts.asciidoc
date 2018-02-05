@@ -1,0 +1,19 @@
+= Basic Concepts
+
+== Elevating Privileges
+
+The OpenVPN executable should be running with least 
+
+== OpenVPN "Script Types"
+
+== The openvpn-flexscript Configuration Structure
+
+== Modules and Plugins
+
+== Systemd
+
+=== Capabilities
+
+=== Tmp Isolation
+
+=== chroot jail
