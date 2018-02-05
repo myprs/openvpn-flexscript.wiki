@@ -1,3 +1,3 @@
-* Basic Concepts
-* Quick Start
-* Documentation
+* [Basic concepts](Basic concepts)
+* [Quickstart](Quickstart)
+* Links

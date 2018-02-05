@@ -34,11 +34,13 @@ So I strongly recommend against using the OpenVPN-flexscript to process the Open
 
 If you consider the common name of your certificates "user data", the use of this script will be a security risk and should not be considered at all.
 
-Anyhow, if you have higher security requirements, make sure to understand what the code does and make a good decision on using it or decide against it.
+Anyhow, if you have higher security requirements, make sure to understand what the code does and make a good decision on using it or decide against it. 
 
-# 
+## Guarantee / Legal stuff
+
+The only guarantee I will give you that this software may contain bugs and may not safe to use. By using this software you agree in not holding the programmers and publishers liable for any damage or disadvantages of any kind, you will suffer.
 
 ## Quick start
 
-* Basic concepts
-* Quickstart
+* [Basic concepts](Basic concepts)
+* [Quickstart](Quickstart)
