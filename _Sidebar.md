@@ -1,3 +1,3 @@
-* [Basic concepts](Basic concepts)
+* [Basic-Concepts](Basic Concepts)
 * [Quickstart](Quickstart)
 * Links
