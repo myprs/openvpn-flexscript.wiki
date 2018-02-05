@@ -44,6 +44,6 @@ The only guarantee I will give you that this software may contain bugs and may n
 
 ## Quick start
 
-* [Basic concepts](Basic concepts)
+* [Basic Concepts](Basic-Concepts)
 * [Quickstart](Quickstart)
 
